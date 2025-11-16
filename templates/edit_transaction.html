@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Edit Transaction{% endblock %}
+{% block content %}
+<div class="container mt-5">
+    <h2>Edit Transaction</h2>
+    <form method="POST">
+        <div class="mb-3">
+            <label for="title" class="form-label">Title</label>
+            <input type="text" class="form-control" id="title" name="title" value="{{ transaction.title }}" required>
+        </div>
+        <div class="mb-3">
+            <label for="amount" class="form-label">Amount (₹)</label>
+            <input type="number" step="0.01" class="form-control" id="amount" name="amount" value="{{ transaction.amount }}" required>
+        </div>
+        <div class="mb-3">
+            <label for="category" class="form-label">Category</label>
+            <input type="text" class="form-control" id="category" name="category" value="{{ transaction.category }}" required>
+        </div>
+        <div class="mb-3">
+            <label for="date" class="form-label">Date</label>
+            <input type="date" class="form-control" id="date" name="date" value="{{ transaction.date.strftime('%Y-%m-%d') }}">
+        </div>
+        <div class="mb-3">
+            <label for="type" class="form-label">Type</label>
+            <select class="form-select" id="type" name="type" required>
+                <option value="income" {% if transaction.type == 'income' %}selected{% endif %}>Income</option>
+                <option value="expense" {% if transaction.type == 'expense' %}selected{% endif %}>Expense</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Update</button>
+        <a href="{{ url_for('main.view_transactions') }}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %} 

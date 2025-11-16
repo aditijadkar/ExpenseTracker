@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h2>Dashboard</h2>
+{% if overspending_categories %}
+    <div class="mb-3">
+        {% for item in overspending_categories %}
+            <div class="alert alert-warning" role="alert">
+                <strong>Overspending Alert:</strong> You have spent ₹{{ item.total }} in <b>{{ item.category }}</b> this month (limit: ₹{{ threshold }}).
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+<form class="row g-3 mb-4" method="get">
+    <div class="col-md-4">
+        <label for="category" class="form-label">Category</label>
+        <select class="form-select" id="category" name="category">
+            <option value="all" {% if selected_category == 'all' %}selected{% endif %}>All</option>
+            {% for cat in categories %}
+            <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-4">
+        <label for="period" class="form-label">Time Period</label>
+        <select class="form-select" id="period" name="period">
+            <option value="all" {% if selected_period == 'all' %}selected{% endif %}>All</option>
+            <option value="week" {% if selected_period == 'week' %}selected{% endif %}>This Week</option>
+            <option value="month" {% if selected_period == 'month' %}selected{% endif %}>This Month</option>
+            <option value="year" {% if selected_period == 'year' %}selected{% endif %}>This Year</option>
+        </select>
+    </div>
+    <div class="col-md-4 align-self-end">
+        <button type="submit" class="btn btn-primary">Filter</button>
+    </div>
+</form>
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card text-bg-success mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Total Income</h5>
+                <p class="card-text">₹{{ income }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-bg-danger mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Total Expense</h5>
+                <p class="card-text">₹{{ expense }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-bg-info mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Current Savings</h5>
+                <p class="card-text">₹{{ income - expense }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row mb-4">
+    <div class="col-md-4">
+        <h5>Expenses vs. Savings</h5>
+        <canvas id="donutChart"></canvas>
+    </div>
+    <div class="col-md-4">
+        <h5>Category Breakdown</h5>
+        <canvas id="categoryPieChart"></canvas>
+    </div>
+    <div class="col-md-4">
+        <h5>Monthly Savings Trend</h5>
+        <canvas id="savingsTrendChart"></canvas>
+    </div>
+</div>
+<div class="row">
+    <div class="col-12">
+        <h4>Recent Transactions</h4>
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Amount</th>
+                    <th>Category</th>
+                    <th>Date</th>
+                    <th>Type</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for t in transactions %}
+                <tr>
+                    <td>{{ t.title }}</td>
+                    <td>₹{{ t.amount }}</td>
+                    <td>{{ t.category }}</td>
+                    <td>{{ t.date }}</td>
+                    <td>{{ t.type }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+<a href="{{ url_for('main.add_transaction') }}" class="btn btn-primary mt-3">Add Transaction</a>
+<a href="{{ url_for('auth.logout') }}" class="btn btn-secondary mt-3">Logout</a>
+<script>
+// Donut Chart: Expenses vs. Savings
+const donutCtx = document.getElementById('donutChart').getContext('2d');
+const donutLabels = {{ donut_labels|tojson }};
+const donutData = {{ donut_data|tojson }};
+const donutChart = new Chart(donutCtx, {
+    type: 'doughnut',
+    data: {
+        labels: donutLabels,
+        datasets: [{
+            data: donutData,
+            backgroundColor: ['#dc3545', '#0dcaf0']
+        }]
+    },
+    options: {
+        cutout: '70%',
+        plugins: {
+            legend: { position: 'top' }
+        }
+    }
+});
+// Category Breakdown Pie Chart (expenses only)
+const catCtx = document.getElementById('categoryPieChart').getContext('2d');
+const catLabels = {{ cat_labels|tojson }};
+const catData = {{ cat_data|tojson }};
+const categoryPieChart = new Chart(catCtx, {
+    type: 'pie',
+    data: {
+        labels: catLabels,
+        datasets: [{
+            data: catData,
+            backgroundColor: [
+                '#dc3545', '#ffc107', '#0dcaf0', '#198754', '#6610f2', '#fd7e14', '#6c757d', '#20c997', '#0d6efd', '#e83e8c'
+            ]
+        }]
+    }
+});
+// Monthly Cumulative Savings Trend Line Chart
+const trendCtx = document.getElementById('savingsTrendChart').getContext('2d');
+const monthLabels = {{ month_labels|tojson }};
+const savingsData = {{ savings_data|tojson }};
+const savingsTrendChart = new Chart(trendCtx, {
+    type: 'line',
+    data: {
+        labels: monthLabels,
+        datasets: [{
+            label: 'Cumulative Savings',
+            data: savingsData,
+            borderColor: '#0dcaf0',
+            backgroundColor: 'rgba(13,202,240,0.2)',
+            fill: true
+        }]
+    },
+    options: {
+        scales: {
+            y: { beginAtZero: true }
+        }
+    }
+});
+</script>
+{% endblock %} 

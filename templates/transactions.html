@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}All Transactions{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <h2>All Transactions</h2>
+    <form class="row g-3 mb-4" method="get">
+        <div class="col-md-4">
+            <label for="category" class="form-label">Category</label>
+            <select class="form-select" id="category" name="category">
+                <option value="all" {% if selected_category == 'all' %}selected{% endif %}>All</option>
+                {% for cat in categories %}
+                <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label for="period" class="form-label">Time Period</label>
+            <select class="form-select" id="period" name="period">
+                <option value="all" {% if selected_period == 'all' %}selected{% endif %}>All</option>
+                <option value="week" {% if selected_period == 'week' %}selected{% endif %}>This Week</option>
+                <option value="month" {% if selected_period == 'month' %}selected{% endif %}>This Month</option>
+                <option value="year" {% if selected_period == 'year' %}selected{% endif %}>This Year</option>
+            </select>
+        </div>
+        <div class="col-md-4 align-self-end">
+            <button type="submit" class="btn btn-primary">Filter</button>
+        </div>
+    </form>
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Amount</th>
+                <th>Category</th>
+                <th>Date</th>
+                <th>Type</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for t in transactions %}
+            <tr>
+                <td>{{ t.title }}</td>
+                <td>₹{{ t.amount }}</td>
+                <td>{{ t.category }}</td>
+                <td>{{ t.date }}</td>
+                <td>{{ t.type }}</td>
+                <td>
+                    <a href="{{ url_for('main.edit_transaction', transaction_id=t.id) }}" class="btn btn-sm btn-warning">Edit</a>
+                    <form action="{{ url_for('main.delete_transaction', transaction_id=t.id) }}" method="POST" style="display:inline;">
+                        <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Delete this transaction?');">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    <a href="{{ url_for('main.dashboard') }}" class="btn btn-secondary mt-3">Back to Dashboard</a>
+</div>
+{% endblock %} 
